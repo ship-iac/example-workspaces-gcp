@@ -12,6 +12,16 @@ want := {
 		"bucket": "shipmate-example-dev-160573387800",
 		"name": "workspaces/app.txt",
 	},
+	"prod/network": {
+		"type": "google_storage_bucket_object",
+		"bucket": "shipmate-example-prod-160573387800",
+		"name": "workspaces/network.txt",
+	},
+	"prod/app": {
+		"type": "google_storage_bucket_object",
+		"bucket": "shipmate-example-prod-160573387800",
+		"name": "workspaces/app.txt",
+	},
 }
 
 got[cell] := [resource |
