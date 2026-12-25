@@ -1,0 +1,11 @@
+locals {
+  replicas = {
+    dev = 1
+  }
+}
+
+resource "google_storage_bucket_object" "app" {
+  bucket  = "shipmate-example-${terraform.workspace}-160573387800"
+  name    = "workspaces/app.txt"
+  content = "replicas = ${local.replicas[terraform.workspace]}"
+}

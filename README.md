@@ -1,6 +1,6 @@
 # example-workspaces-gcp
 
-A sample repository for [shipmate](https://github.com/ship-iac/shipmate): the workspace layout on Google Cloud. It has no components yet.
+A sample repository for [shipmate](https://github.com/ship-iac/shipmate): the workspace layout on Google Cloud. `network` and `app` run in `dev`.
 
 ## Lint
 
