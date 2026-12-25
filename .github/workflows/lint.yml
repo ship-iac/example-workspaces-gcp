@@ -44,3 +44,22 @@ jobs:
           git ls-files '*.tf' '*.tf.json' '*.tofu' '*.tofu.json' |
             jq -Rn '{files: [inputs]}' |
             opa eval --fail-defined --format pretty --stdin-input --data policy 'data.files.deny[_]'
+      - name: Planned resources
+        if: ${{ !cancelled() }}
+        env:
+          # The plans only add resources, so the provider never calls Google.
+          GOOGLE_OAUTH_ACCESS_TOKEN: unused
+          TF_IN_AUTOMATION: "true"
+          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/providers
+        run: |
+          mkdir "$TF_PLUGIN_CACHE_DIR"
+          for main in $(git ls-files '*/main.tf'); do
+            component=${main%/main.tf}
+            printf 'terraform {\n  backend "local" {}\n}\n' > "$component/ci_override.tf"
+            tofu -chdir="$component" init -input=false -lockfile=readonly >&2
+            for env in dev; do
+              TF_WORKSPACE=$env tofu -chdir="$component" plan -input=false -out=lint.otplan >&2
+              TF_WORKSPACE=$env tofu -chdir="$component" show -json lint.otplan | jq --arg cell "$env/$component" '{($cell): .}'
+            done
+          done | jq -s '{plans: add}' |
+            opa eval --fail-defined --format pretty --stdin-input --data policy 'data.resources.deny[_]'
