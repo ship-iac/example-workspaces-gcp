@@ -1,0 +1,28 @@
+# One directory per component runs once per environment, each in the OpenTofu workspace of that name.
+layout: workspace
+
+# Each environment has its own service accounts and resource bucket. The state bucket is shared:
+# every account reaches all of it.
+identities:
+  dev:
+    gcp:
+      provider: projects/160573387800/locations/global/workloadIdentityPools/github/providers/github
+      plan: shipmate-dev-plan@project-e3533297-f57e-4825-a0c.iam.gserviceaccount.com
+      apply: shipmate-dev-apply@project-e3533297-f57e-4825-a0c.iam.gserviceaccount.com
+  prod:
+    gcp:
+      provider: projects/160573387800/locations/global/workloadIdentityPools/github/providers/github
+      plan: shipmate-prod-plan@project-e3533297-f57e-4825-a0c.iam.gserviceaccount.com
+      apply: shipmate-prod-apply@project-e3533297-f57e-4825-a0c.iam.gserviceaccount.com
+
+environments:
+  dev:
+    identity: dev
+
+  # A bare `shipmate apply` finishes dev before it starts prod.
+  prod:
+    identity: prod
+    needs: [dev]
+
+# Adds the shipmate commands to plan comments.
+command_hints: true

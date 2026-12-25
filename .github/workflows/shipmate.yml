@@ -1,0 +1,35 @@
+name: shipmate
+run-name: shipmate · ${{ inputs.verb || github.event.action || github.event_name }} pr=${{ inputs.pr_number || github.event.pull_request.number || github.event.issue.number }} ref=${{ inputs.ref }} comment=${{ inputs.comment_id || github.event.comment.id }}
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, ready_for_review, closed]
+  issue_comment:
+    types: [created]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      verb:
+        description: What to run (plan, apply, unlock or auto)
+        type: choice
+        options: [plan, apply, unlock, auto]
+        required: true
+      environment: {}
+      ref: {}
+      pr_number: {}
+      comment_id: {}
+permissions: {}
+jobs:
+  # Load-bearing id: every engine check name starts with it (`shipmate / plan / <env> / <stack>`).
+  shipmate:
+    uses: ship-iac/shipmate/.github/workflows/entry.yml@main
+    # Required: every engine job is capped by these; fewer kills the run with no log.
+    permissions: { contents: read, checks: read, actions: read, issues: write, pull-requests: write, id-token: write }
+    secrets:
+      SHIPMATE_APP_PRIVATE_KEY: ${{ secrets.SHIPMATE_APP_PRIVATE_KEY }}
+      SHIPMATE_ENCRYPTION_KEY: ${{ secrets.SHIPMATE_ENCRYPTION_KEY }}
+      # Keep even without a repository secret: it passes the `<env>-plan` / `<env>-apply`
+      # environment's envelope through. Delete it and nothing arrives.
+      SHIPMATE_SECRETS: ${{ secrets.SHIPMATE_SECRETS }}
+    with:
+      runs_on: ubuntu-26.04-arm
