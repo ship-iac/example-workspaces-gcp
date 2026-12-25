@@ -57,7 +57,7 @@ jobs:
             component=${main%/main.tf}
             printf 'terraform {\n  backend "local" {}\n}\n' > "$component/ci_override.tf"
             tofu -chdir="$component" init -input=false -lockfile=readonly >&2
-            for env in dev; do
+            for env in dev prod; do
               TF_WORKSPACE=$env tofu -chdir="$component" plan -input=false -out=lint.otplan >&2
               TF_WORKSPACE=$env tofu -chdir="$component" show -json lint.otplan | jq --arg cell "$env/$component" '{($cell): .}'
             done
