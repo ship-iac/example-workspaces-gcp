@@ -1,0 +1,9 @@
+.terraform/
+
+# shipmate writes these while it plans and applies.
+*.otplan
+fingerprint.txt
+planned-head.txt
+plan.txt
+plan.json
+cell.json

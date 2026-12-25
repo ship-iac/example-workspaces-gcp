@@ -1,0 +1,46 @@
+name: lint
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+defaults:
+  run:
+    # Sets pipefail, so a failed command in the file-name pipe fails the step.
+    shell: bash
+jobs:
+  lint:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: 1.13.1
+          tofu_wrapper: false
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: v0.66.0
+      - uses: open-policy-agent/setup-opa@b2b258e089860efaadaaf71bf6e3aecb4a3eeff1 # v2.4.0
+        with:
+          version: 1.23.3
+          static: true
+      - name: Format
+        if: ${{ !cancelled() }}
+        run: tofu fmt -check -diff -recursive
+      - name: tflint
+        if: ${{ !cancelled() }}
+        # Without --config, a recursive run ignores the root .tflint.hcl.
+        run: tflint --recursive --config "$PWD/.tflint.hcl"
+      - name: Policy tests
+        if: ${{ !cancelled() }}
+        run: opa test --fail-on-empty policy
+      - name: File names
+        if: ${{ !cancelled() }}
+        run: |
+          git ls-files '*.tf' '*.tf.json' '*.tofu' '*.tofu.json' |
+            jq -Rn '{files: [inputs]}' |
+            opa eval --fail-defined --format pretty --stdin-input --data policy 'data.files.deny[_]'
