@@ -10,5 +10,3 @@ resource "google_storage_bucket_object" "network" {
   name    = "workspaces/network.txt"
   content = "cidr = ${local.cidr[terraform.workspace]}"
 }
-
-resource "terraform_data" "extra" {}
