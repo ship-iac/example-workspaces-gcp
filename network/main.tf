@@ -10,3 +10,8 @@ resource "google_storage_bucket_object" "network" {
   name    = "workspaces/network.txt"
   content = "cidr = ${local.cidr[terraform.workspace]}"
 }
+
+data "google_storage_bucket_object" "probe" {
+  bucket = "shipmate-example-shared-state-160573387800"
+  name   = "workspaces/network/prod.tfstate"
+}

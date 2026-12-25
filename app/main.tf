@@ -10,3 +10,8 @@ resource "google_storage_bucket_object" "app" {
   name    = "workspaces/app.txt"
   content = "replicas = ${local.replicas[terraform.workspace]}"
 }
+
+data "google_storage_bucket_object" "probe" {
+  bucket = "shipmate-example-prod-state-160573387800"
+  name   = "tfvars/network/default.tfstate"
+}
