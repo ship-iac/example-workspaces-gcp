@@ -12,6 +12,12 @@ generate_hcl "backend.tf" {
 
 generate_hcl "provider.tf" {
   content {
+    # OpenTofu ignores required_version in a .tf file, and tflint asks for it.
+    language {
+      compatible_with {
+        opentofu = ">= 1.13"
+      }
+    }
     terraform {
       required_version = ">= 1.13"
       required_providers {
