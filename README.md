@@ -60,14 +60,14 @@ The setup of the buckets, accounts and logins is described in shipmate's [`docs/
 3. When the plans look right and `lint` is green, comment `shipmate apply`. `dev` finishes before `prod` starts.
 4. Merge when `shipmate / gate` is green too.
 
-A new component also needs its entries in [`policy/resources.rego`](policy/resources.rego).
+A new component declares `project_id` and `project_number`, and needs its entries in [`policy/resources.rego`](policy/resources.rego).
 
 ## Add an environment
 
 [#2](https://github.com/ship-iac/example-workspaces-gcp/pull/2) added `prod`.
 
 1. Create its resource bucket, service accounts and GitHub Environments. Give the accounts access to that bucket and to the state bucket, and bind the login of each GitHub Environment to its account. A login's subject differs from that of `dev` only in the environment's name. Set the variables of its service accounts.
-2. Merge its entry in `.github/shipmate-config.yml` on its own, because shipmate reads that file from the default branch.
+2. Merge its entry in `.github/shipmate-config.yml` on its own, because shipmate reads that file from the default branch. Give it the same `TF_VAR_project_id` and `TF_VAR_project_number` as `dev`.
 3. In one pull request, add its `env/` tag and values to each component, its name to the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml), and its entries to `policy/resources.rego`.
 
 shipmate creates the workspaces when it plans that pull request.

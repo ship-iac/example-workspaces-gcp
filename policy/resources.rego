@@ -1,6 +1,7 @@
 package resources
 
-# The one resource each component creates in each environment.
+# The one resource each component creates in each environment. The bucket ends in the made-up project
+# number that lint.yml plans with.
 want := {
 	"dev/network": {
 		"type": "google_storage_bucket_object",
