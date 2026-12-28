@@ -2,26 +2,32 @@
 layout: workspace
 
 # Each environment has its own service accounts and resource bucket. The state bucket is shared:
-# every account reaches all of it.
+# every account reaches all of it. Every id is a repository variable, read with `{vars: NAME}`.
 identities:
   dev:
     gcp:
-      provider: projects/160573387800/locations/global/workloadIdentityPools/github/providers/github
-      plan: shipmate-dev-plan@project-e3533297-f57e-4825-a0c.iam.gserviceaccount.com
-      apply: shipmate-dev-apply@project-e3533297-f57e-4825-a0c.iam.gserviceaccount.com
+      provider: {vars: GCP_PROVIDER}
+      plan: {vars: GCP_DEV_PLAN}
+      apply: {vars: GCP_DEV_APPLY}
   prod:
     gcp:
-      provider: projects/160573387800/locations/global/workloadIdentityPools/github/providers/github
-      plan: shipmate-prod-plan@project-e3533297-f57e-4825-a0c.iam.gserviceaccount.com
-      apply: shipmate-prod-apply@project-e3533297-f57e-4825-a0c.iam.gserviceaccount.com
+      provider: {vars: GCP_PROVIDER}
+      plan: {vars: GCP_PROD_PLAN}
+      apply: {vars: GCP_PROD_APPLY}
 
 environments:
   dev:
     identity: dev
+    vars:
+      TF_VAR_project_id: {vars: GCP_PROJECT_ID}
+      TF_VAR_project_number: {vars: GCP_PROJECT_NUMBER}
 
   # A bare `shipmate apply` finishes dev before it starts prod.
   prod:
     identity: prod
+    vars:
+      TF_VAR_project_id: {vars: GCP_PROJECT_ID}
+      TF_VAR_project_number: {vars: GCP_PROJECT_NUMBER}
     needs: [dev]
 
 # Adds the shipmate commands to plan comments.
