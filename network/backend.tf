@@ -2,7 +2,7 @@
 
 terraform {
   backend "gcs" {
-    bucket = "shipmate-example-shared-state-160573387800"
+    bucket = "shipmate-example-shared-state-${var.project_number}"
     prefix = "workspaces/network"
   }
 }

@@ -33,6 +33,20 @@ Choose them when your repository already uses them. For a new one, the [tfvars l
 
 The setup of the buckets, accounts and logins is described in shipmate's [`docs/gcp.md`](https://github.com/ship-iac/shipmate/blob/main/docs/gcp.md).
 
+## GitHub variables
+
+[`.github/shipmate-config.yml`](.github/shipmate-config.yml) reads every id from a repository variable and passes the first two to the components. When one is missing, every run stops.
+
+| Variable | Value |
+| --- | --- |
+| `GCP_PROJECT_ID` | the project's id |
+| `GCP_PROJECT_NUMBER` | the project's number, which also ends the name of every bucket |
+| `GCP_PROVIDER` | `projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>` |
+| `GCP_DEV_PLAN`, `GCP_DEV_APPLY`, `GCP_PROD_PLAN`, `GCP_PROD_APPLY` | the address of that service account |
+
+- A change to a variable takes effect on the next run, without a pull request. After a change to the first two, plan each open pull request again.
+- The ids are not secret: Actions logs and plan comments can show them.
+
 ## Do not copy
 
 - **`@main` in the workflows.** This sample runs shipmate's newest code to test it on Google Cloud. Pin the full commit SHA of a release, as [`docs/getting-started.md`](https://github.com/ship-iac/shipmate/blob/main/docs/getting-started.md) shows.
@@ -52,7 +66,7 @@ A new component also needs its entries in [`policy/resources.rego`](policy/resou
 
 [#2](https://github.com/ship-iac/example-workspaces-gcp/pull/2) added `prod`.
 
-1. Create its resource bucket, service accounts and GitHub Environments. Give the accounts access to that bucket and to the state bucket, and bind the login of each GitHub Environment to its account. A login's subject differs from that of `dev` only in the environment's name.
+1. Create its resource bucket, service accounts and GitHub Environments. Give the accounts access to that bucket and to the state bucket, and bind the login of each GitHub Environment to its account. A login's subject differs from that of `dev` only in the environment's name. Set the variables of its service accounts.
 2. Merge its entry in `.github/shipmate-config.yml` on its own, because shipmate reads that file from the default branch.
 3. In one pull request, add its `env/` tag and values to each component, its name to the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml), and its entries to `policy/resources.rego`.
 

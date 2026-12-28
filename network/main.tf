@@ -6,7 +6,7 @@ locals {
 }
 
 resource "google_storage_bucket_object" "network" {
-  bucket  = "shipmate-example-${terraform.workspace}-160573387800"
+  bucket  = "shipmate-example-${terraform.workspace}-${var.project_number}"
   name    = "workspaces/network.txt"
   content = "cidr = ${local.cidr[terraform.workspace]}"
 }
