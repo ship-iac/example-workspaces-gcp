@@ -2,8 +2,7 @@
 layout: workspace
 
 # Each environment has its own service accounts and resource bucket. The state bucket is shared:
-# every account reaches all of it. Every id is a
-# repository variable, read with `{vars: NAME}`.
+# every account reaches all of it. Every id is a repository variable, read with `{vars: NAME}`.
 identities:
   dev:
     gcp:
