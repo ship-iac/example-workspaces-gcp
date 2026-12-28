@@ -1,25 +1,26 @@
 package resources
 
-# The one resource each component creates in each environment.
+# The one resource each component creates in each environment. The bucket ends in the made-up project
+# number that lint.yml plans with.
 want := {
 	"dev/network": {
 		"type": "google_storage_bucket_object",
-		"bucket": "shipmate-example-dev-160573387800",
+		"bucket": "shipmate-example-dev-000000000000",
 		"name": "workspaces/network.txt",
 	},
 	"dev/app": {
 		"type": "google_storage_bucket_object",
-		"bucket": "shipmate-example-dev-160573387800",
+		"bucket": "shipmate-example-dev-000000000000",
 		"name": "workspaces/app.txt",
 	},
 	"prod/network": {
 		"type": "google_storage_bucket_object",
-		"bucket": "shipmate-example-prod-160573387800",
+		"bucket": "shipmate-example-prod-000000000000",
 		"name": "workspaces/network.txt",
 	},
 	"prod/app": {
 		"type": "google_storage_bucket_object",
-		"bucket": "shipmate-example-prod-160573387800",
+		"bucket": "shipmate-example-prod-000000000000",
 		"name": "workspaces/app.txt",
 	},
 }

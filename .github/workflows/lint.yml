@@ -50,6 +50,8 @@ jobs:
           # The plans only add resources, so the provider never calls Google.
           GOOGLE_OAUTH_ACCESS_TOKEN: unused
           TF_IN_AUTOMATION: "true"
+          TF_VAR_project_id: lint
+          TF_VAR_project_number: "000000000000"
           TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/providers
         run: |
           mkdir "$TF_PLUGIN_CACHE_DIR"

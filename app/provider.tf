@@ -15,6 +15,6 @@ terraform {
   }
 }
 provider "google" {
-  project = "project-e3533297-f57e-4825-a0c"
+  project = var.project_id
   region  = "us-east1"
 }
