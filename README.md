@@ -44,7 +44,8 @@ The setup of the buckets, accounts and logins is described in shipmate's [`docs/
 | `GCP_PROVIDER` | `projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>` |
 | `GCP_DEV_PLAN`, `GCP_DEV_APPLY`, `GCP_PROD_PLAN`, `GCP_PROD_APPLY` | the address of that service account |
 
-- A change to a variable takes effect on the next run, without a pull request. After a change to the first two, plan each open pull request again.
+- A change to a variable takes effect on the next run, without a pull request.
+- Do not change the first two on their own. The number names the state buckets: with another one, every component starts from an empty state and plans to create what already exists. Move the state first, and then plan each open pull request again.
 - The ids are not secret: Actions logs and plan comments can show them.
 
 ## Do not copy
@@ -67,7 +68,7 @@ A new component declares `project_id` and `project_number`, and needs its entrie
 [#2](https://github.com/ship-iac/example-workspaces-gcp/pull/2) added `prod`.
 
 1. Create its resource bucket, service accounts and GitHub Environments. Give the accounts access to that bucket and to the state bucket, and bind the login of each GitHub Environment to its account. A login's subject differs from that of `dev` only in the environment's name. Set the variables of its service accounts.
-2. Merge its entry in `.github/shipmate-config.yml` on its own, because shipmate reads that file from the default branch. Give it the same `TF_VAR_project_id` and `TF_VAR_project_number` as `dev`.
+2. Merge its entries under `identities` and `environments` in `.github/shipmate-config.yml` on their own, because shipmate reads that file from the default branch. Give the environment the same `TF_VAR_project_id` and `TF_VAR_project_number` as `dev`.
 3. In one pull request, add its `env/` tag and values to each component, its name to the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml), and its entries to `policy/resources.rego`.
 
 shipmate creates the workspaces when it plans that pull request.
